@@ -21,7 +21,7 @@
 		"@ui5/cli": "^4.1.0",
 		"@ui5/linter": "^1.23.10",
 		"@ui5/middleware-code-coverage": "^2.0.4",
-		"eslint": "^10.14.0",
+		"eslint": "^10.16.0",
 		"globals": "^17.14.0",
 		"local-web-server": "^5.4.2",
 		"rimraf": "^6.1.4",

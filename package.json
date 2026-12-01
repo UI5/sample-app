@@ -19,7 +19,7 @@
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
 		"@ui5/cli": "^4.1.0",
-		"@ui5/linter": "^1.23.7",
+		"@ui5/linter": "^1.23.10",
 		"@ui5/middleware-code-coverage": "^2.0.4",
 		"eslint": "^10.14.0",
 		"globals": "^17.14.0",

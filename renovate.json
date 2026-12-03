@@ -8,7 +8,7 @@
 	"rangeStrategy": "bump",
 	"lockFileMaintenance": {
 		"enabled": true,
-		"automerge": true,
+		"automerge": false,
 		"commitMessagePrefix": "build:",
 		"commitMessageAction": "In-range update of npm dependencies",
 		"schedule": [
@@ -20,7 +20,7 @@
 			"matchDepNames": [
 				"*"
 			],
-			"automerge": true,
+			"automerge": false,
 			"commitMessagePrefix": "build(deps-dev):",
 			"commitMessageAction": "Bump",
 			"schedule": [
@@ -31,7 +31,7 @@
 			"matchManagers": [
 				"github-actions"
 			],
-			"automerge": true,
+			"automerge": false,
 			"commitMessagePrefix": "build(github-actions):",
 			"commitMessageAction": "Bump",
 			"schedule": [
@@ -49,7 +49,7 @@
 			"matchDepNames": [
 				"openui5"
 			],
-			"automerge": true,
+			"automerge": false,
 			"commitMessagePrefix": "deps:",
 			"commitMessageAction": "Update",
 			"schedule": [

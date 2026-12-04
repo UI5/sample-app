@@ -20,7 +20,7 @@ jobs:
       with:
         node-version: 24.22.2
 
-    - run: npm install
+    - run: npm ci
     - run: npm run build
 
     - name: Upload built site

@@ -5,6 +5,10 @@ on:
 
 permissions: {}
 
+concurrency:
+  group: deploy-gh-pages
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -54,8 +58,31 @@ jobs:
         path: ${{ runner.temp }}/sample-site
         digest-mismatch: error
 
-    - name: GitHub Pages action
-      uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
-      with:
-        github_token: ${{ secrets.GITHUB_TOKEN }}
-        publish_dir: ${{ runner.temp }}/sample-site
+    - name: Publish to gh-pages
+      shell: bash
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        test -f "$RUNNER_TEMP/sample-site/index.html"
+        git clone --branch gh-pages --single-branch \
+          "https://github.com/$GITHUB_REPOSITORY.git" "$RUNNER_TEMP/gh-pages"
+
+        rsync -a --delete --exclude='.git' \
+          "$RUNNER_TEMP/sample-site/" "$RUNNER_TEMP/gh-pages/"
+
+        cd "$RUNNER_TEMP/gh-pages"
+        touch .nojekyll
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add --all
+        if git diff --cached --quiet; then exit 0; fi
+
+        latest_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+        if [[ "$GITHUB_SHA" != "$latest_sha" ]]; then
+          echo "Skipping outdated deployment; main has newer commits."
+          exit 0
+        fi
+
+        git commit -m "deploy: $GITHUB_SHA"
+        gh auth setup-git
+        git push origin HEAD:gh-pages

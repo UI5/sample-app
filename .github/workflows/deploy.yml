@@ -12,8 +12,6 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    outputs:
-      artifact-id: ${{ steps.upload.outputs.artifact-id }}
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
@@ -28,61 +26,21 @@ jobs:
     - run: npm run build
 
     - name: Upload built site
-      id: upload
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
       with:
-        name: sample-site-${{ github.run_attempt }}
         path: dist/
         include-hidden-files: true
-        if-no-files-found: error
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     permissions:
-      contents: write
+      pages: write
+      id-token: write
     steps:
-    - name: Validate artifact ID
-      env:
-        ARTIFACT_ID: ${{ needs.build.outputs.artifact-id }}
-      run: |
-        if [[ ! "$ARTIFACT_ID" =~ ^[0-9]+$ ]]; then
-          echo "::error::Build artifact ID is missing or invalid; expected a numeric ID."
-          exit 1
-        fi
-
-    - name: Download built site
-      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-      with:
-        artifact-ids: ${{ needs.build.outputs.artifact-id }}
-        path: ${{ runner.temp }}/sample-site
-        digest-mismatch: error
-
-    - name: Publish to gh-pages
-      shell: bash
-      env:
-        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      run: |
-        test -f "$RUNNER_TEMP/sample-site/index.html"
-        git clone --branch gh-pages --single-branch \
-          "https://github.com/$GITHUB_REPOSITORY.git" "$RUNNER_TEMP/gh-pages"
-
-        rsync -a --delete --exclude='.git' \
-          "$RUNNER_TEMP/sample-site/" "$RUNNER_TEMP/gh-pages/"
-
-        cd "$RUNNER_TEMP/gh-pages"
-        touch .nojekyll
-        git config user.name "github-actions[bot]"
-        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-        git add --all
-        if git diff --cached --quiet; then exit 0; fi
-
-        latest_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
-        if [[ "$GITHUB_SHA" != "$latest_sha" ]]; then
-          echo "Skipping outdated deployment; main has newer commits."
-          exit 0
-        fi
-
-        git commit -m "deploy: $GITHUB_SHA"
-        gh auth setup-git
-        git push origin HEAD:gh-pages
+    - name: Deploy to GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -22,7 +22,7 @@
 		"@ui5/linter": "^1.23.10",
 		"@ui5/middleware-code-coverage": "^2.0.4",
 		"eslint": "^10.17.0",
-		"globals": "^17.15.0",
+		"globals": "^17.15.1",
 		"local-web-server": "^5.4.2",
 		"rimraf": "^6.1.6",
 		"ui5-test-runner": "^6.3.1"
